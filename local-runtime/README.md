@@ -6,7 +6,7 @@ Windows 与 Linux 客户端在本地对话时使用 [llama.cpp](https://github.c
 # Windows
 npm run fetch:runtime
 
-# Linux / macOS
+# Linux
 npm run fetch:runtime:unix
 ```
 

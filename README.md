@@ -34,7 +34,7 @@ npm run fetch:runtime   # Windows：下载 Windows 与 Linux 的 llama.cpp 运�
 npm start
 ```
 
-Linux 或 macOS 上使用 `npm run fetch:runtime:unix` 获取 Linux 运行时。
+Linux 上使用 `npm run fetch:runtime:unix` 获取 Linux 运行时。
 
 `app/` 已包含生成后的界面文件。直接修改 `app/` 会在下次运行 `build:ui` 时被覆盖；界面改动请改 `web-ui/`，客户端专属样式改 `app/assets/client.css`。
 
