@@ -4,7 +4,7 @@
 
 - 账号登录：浏览器设备授权、邮箱验证码、S256 PKCE，7 天令牌，退出即撤销。
 - 模型切换：顶栏下拉菜单，包含 `936-0.1（local）`、`936-0.5（local）` 与 `936 laboratory API models` 分组；未登录时 API 分组显示 `login`。
-- 本地权重：按设备能力分级检查后下载 GGUF；Windows 与 Linux 客户端内置 llama.cpp 运行时，下载完成后可直接本地对话。
+- 本地权重：按设备能力分级检查后下载 GGUF；Windows 与 Linux 客户端内置 llama.cpp 运行时，下载完成后可直接本地对话。Android 仅下载权重，对话使用在线模型。
 - 在线模型：登录后使用 936 laboratory API。
 - 会话存储：Electron 使用系统加密存储，Android 使用 Keystore 与 AES-GCM；不保留数据的账号不写历史。
 - 1.2.0 起客户端不再提供 API Key 登录；API Key 仅用于直接调用平台接口。
