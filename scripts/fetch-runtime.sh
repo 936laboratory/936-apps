@@ -23,5 +23,5 @@ src=$(dirname "$server")
 mkdir -p "$out"
 cp -a "$src/llama-server" "$out/"
 cp -a "$src"/*.so* "$out/"
-cp "$runtime/chat-template-936.txt" "$runtime/chat-template-qwen.txt" "$out/"
+cp "$runtime/chat-template-936.txt" "$runtime/chat-template-qwen.txt" "$runtime/LICENSE-llama.cpp.txt" "$out/"
 echo "Runtime ready: $out"

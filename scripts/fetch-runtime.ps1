@@ -19,6 +19,7 @@ function Get-File([string]$Url, [string]$Out) {
 function Copy-Templates([string]$Target) {
   Copy-Item (Join-Path $runtime 'chat-template-936.txt') $Target -Force
   Copy-Item (Join-Path $runtime 'chat-template-qwen.txt') $Target -Force
+  Copy-Item (Join-Path $runtime 'LICENSE-llama.cpp.txt') $Target -Force
 }
 
 try {
