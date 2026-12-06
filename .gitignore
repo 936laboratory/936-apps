@@ -1,0 +1,15 @@
+node_modules/
+build/
+android/build/
+android/assets/
+local-runtime/win32-x64/
+local-runtime/linux-x64/
+*.apk
+*.exe
+*.jks
+*.keystore
+*.p12
+*.pem
+*-pass.txt
+.DS_Store
+Thumbs.db

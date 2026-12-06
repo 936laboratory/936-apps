@@ -1,0 +1,79 @@
+{
+  "name": "936-inference-service",
+  "version": "1.2.0",
+  "private": false,
+  "main": "desktop/main.js",
+  "author": "936 laboratory",
+  "license": "MIT",
+  "description": "936 laboratory model client for Windows, Linux and Android",
+  "scripts": {
+    "start": "electron .",
+    "build:ui": "node build-ui.js",
+    "fetch:runtime": "powershell -ExecutionPolicy Bypass -File scripts/fetch-runtime.ps1",
+    "fetch:runtime:unix": "sh scripts/fetch-runtime.sh",
+    "dist:win": "electron-builder --win nsis --x64",
+    "dist:linux": "electron-builder --linux dir --x64",
+    "package:linux": "sh scripts/package-linux.sh"
+  },
+  "devDependencies": {
+    "electron": "45.0.0",
+    "electron-builder": "26.15.3"
+  },
+  "build": {
+    "appId": "com.lab936.inference",
+    "productName": "936-inference-service",
+    "asar": true,
+    "directories": {
+      "output": "build/desktop",
+      "buildResources": "app/assets"
+    },
+    "files": [
+      "desktop/**/*",
+      "app/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "app/assets/icon.ico",
+      "artifactName": "936-inference-service-${version}-windows-x64-setup.${ext}",
+      "signAndEditExecutable": false,
+      "extraResources": [
+        {
+          "from": "local-runtime/win32-x64",
+          "to": "local-runtime/win32-x64"
+        }
+      ],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "936-inference-service"
+    },
+    "linux": {
+      "target": [
+        "dir"
+      ],
+      "icon": "app/assets/icon-512.png",
+      "category": "Utility",
+      "extraResources": [
+        {
+          "from": "local-runtime/linux-x64",
+          "to": "local-runtime/linux-x64"
+        }
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

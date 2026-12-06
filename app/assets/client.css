@@ -1,0 +1,50 @@
+[hidden]{display:none!important}.client-gate{position:fixed;inset:0;background:#fff;z-index:100;display:grid;place-items:center;overflow:auto;padding:64px 24px}.client-gate__inner{width:min(100%,360px)}.client-gate h1{font-size:36px;line-height:1.15;letter-spacing:-.035em;font-weight:650;margin:0 0 36px}.client-gate button,.client-gate input{font:inherit}.client-button{width:100%;min-height:52px;border:1px solid #0d0d0d;border-radius:28px;background:#0d0d0d;color:#fff;padding:13px 22px;margin-bottom:12px}.client-button--outline{background:#fff;color:#0d0d0d;border-color:#d5d5d5}.client-button:hover:not(:disabled){filter:brightness(.94)}.client-gate button:disabled{opacity:.45}.client-gate label{display:block;font-size:14px;color:#59595e;margin:0 0 8px}.client-gate input{display:block;width:100%;height:54px;border:1px solid #bababa;border-radius:14px;padding:12px 16px;margin:0 0 20px;outline-offset:3px}.client-error,.client-status{font-size:14px;line-height:1.7;color:#59595e;min-height:24px;margin:12px 0}.client-back{background:none;border:0;color:#59595e;padding:12px 0}.is-native .empty__title{display:none}.is-native .modelmenu{display:none!important}
+
+/* 2026-12-05 v1.2.0：客户端模型下拉、本地权重面板 */
+.is-native .modelmenu{display:block!important;left:50%;top:calc(72px + env(safe-area-inset-top));width:min(360px,calc(100vw - 28px));transform:translateX(-50%) translateY(-8px) scale(.98);transform-origin:top center}
+.is-native .modelmenu.is-open{transform:translateX(-50%)}
+.model-select{display:inline-flex;align-items:center;justify-content:center;gap:6px;max-width:100%;min-height:50px;padding:8px 18px;border-radius:28px;background:#f0f0f0;font-size:15px;font-weight:600;pointer-events:auto}
+.model-select span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.model-select svg{flex-shrink:0;color:#8f8f94}
+.modelmenu__group{padding:10px 14px 4px;font-size:12px;color:#8f8f94;letter-spacing:.01em}
+.model-item.is-locked{opacity:.5}
+.model-login{width:100%;margin:2px 0 4px;padding:11px 14px;border:1px solid #d5d5d5;border-radius:12px;background:#fff;font-size:14px;font-weight:600;color:#0d0d0d}
+.model-login:hover{background:#f7f7f8}
+.client-gate.is-modal #localDownload{display:none}
+.local-sheet{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px}
+.local-sheet__scrim{position:absolute;inset:0;background:rgba(0,0,0,.32)}
+.local-sheet__panel{position:relative;width:min(100%,440px);max-height:min(86vh,640px);overflow:auto;background:#fff;border-radius:22px;padding:22px;box-shadow:0 24px 70px rgba(0,0,0,.22)}
+.local-sheet__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.local-sheet__head h2{font-size:22px;font-weight:650;letter-spacing:-.02em}
+.local-sheet__close{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:#59595e}
+.local-sheet__close:hover{background:#f4f4f4}
+.local-sheet__lead{font-size:14px;line-height:1.7;color:#59595e;margin-bottom:6px}
+.local-sheet__note{font-size:12.5px;line-height:1.7;color:#8f8f94;margin-top:14px}
+.local-model{padding:14px 0;border-top:1px solid rgba(0,0,0,.08)}
+.local-model:first-child{border-top:0}
+.local-model.is-highlight{margin:0 -10px;padding:14px 10px;border-radius:12px;background:#fafafa}
+.local-model__head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.local-model__name{font-size:16px;font-weight:600}
+.local-model__meta{font-size:12.5px;color:#8f8f94;white-space:nowrap}
+.local-model__desc{font-size:13px;color:#59595e;margin-top:2px}
+.local-model__warn{font-size:13px;line-height:1.6;color:#b42318;margin-top:8px}
+.local-model__state{display:inline-block;font-size:13px;color:#59595e;margin-top:8px}
+.local-model__track{height:6px;border-radius:3px;background:#f0f0f0;margin-top:10px;overflow:hidden}
+.local-model__track i{display:block;height:100%;background:#0d0d0d;border-radius:3px;transition:width .3s}
+.client-button--small{width:auto;min-height:38px;padding:8px 16px;border-radius:19px;font-size:14px;margin:10px 0 0}
+
+/* 2026-12-05 反馈修正：紧凑浮层模型菜单，只显示模型名 */
+.is-native .modelmenu{display:block!important;left:50%;top:calc(64px + env(safe-area-inset-top));width:auto;min-width:190px;max-width:min(250px,calc(100vw - 48px));padding:6px;background:#2f2f2f;border:0;border-radius:22px;box-shadow:0 20px 56px rgba(0,0,0,.32);transform:translateX(-50%) translateY(-8px) scale(.98);transform-origin:top center}
+.is-native .modelmenu.is-open{transform:translateX(-50%) scale(1)}
+.is-native .modelmenu__list{max-height:min(60vh,420px)}
+.is-native .modelmenu__group{padding:10px 14px 4px;font-size:11.5px;color:#9b9b9b;letter-spacing:.01em;white-space:nowrap}
+.is-native .modelmenu__note{display:none!important}
+.is-native .model-item{color:#fff;padding:12px 14px;border-radius:14px;gap:10px}
+.is-native .model-item:hover{background:rgba(255,255,255,.09)}
+.is-native .model-item.is-locked{opacity:.52}
+.is-native .model-item__name{font-size:16px;font-weight:500}
+.is-native .model-item__check{color:#fff}
+.is-native .model-login{color:#fff;border-color:rgba(255,255,255,.2);background:transparent;margin:4px 0 2px;padding:11px 14px;border-radius:12px}
+.is-native .model-login:hover{background:rgba(255,255,255,.09)}
+.model-select{background:transparent;padding:8px;font-size:17px;font-weight:600;min-height:44px;border-radius:12px}
+.model-select:active{transform:scale(.98)}
