@@ -42,7 +42,7 @@ Build sequentially on the current low-memory host:
 2. `electron-builder --win nsis --x64` — produces `build/desktop/936-inference-service-1.3.0-windows-x64-setup.exe`.
 3. `electron-builder --linux dir --x64`, then `scripts/package-linux.sh` — produces `build/936-inference-service-1.3.0-linux-x64.tar.gz` with `runtime/` and `install.sh`; `install-linux.sh` marks `llama-server` executable after copying and writes a desktop entry.
 
-Windows packages are not Authenticode-signed. Linux requires an x64 graphical desktop, compatible glibc and Chromium sandbox support; the installer is per-user and needs no root. Android requires Android 7 or newer with a current system WebView, plus a browser for weight downloads.
+Windows installers are Authenticode-signed with the project's self-signed code-signing certificate (SHA-256 digest, RFC 3161 timestamp), applied as a post-build step: `signtool sign /f 936-codesign.pfx /fd sha256 /tr http://timestamp.digicert.com /td sha256 build/desktop/936-inference-service-1.3.0-windows-x64-setup.exe`. The private key is not in this repository. Because the issuing root is our own, the certificate is not in the system trust store: the first run may report an unknown publisher, and importing `936-codesign.cer` from the download site into Trusted Root Certification Authorities makes the publisher show as 936 laboratory. Linux requires an x64 graphical desktop, compatible glibc and Chromium sandbox support; the installer is per-user and needs no root. Android requires Android 7 or newer with a current system WebView, plus a browser for weight downloads.
 
 Browser access (`app/` opened over HTTPS) keeps the API key in memory only and uses the same UI; it never intercepts API requests through the service worker.
 
