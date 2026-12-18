@@ -1,101 +1,57 @@
 # 936-inference-service
 
-936 laboratory 的模型客户端。Windows 与 Linux 使用 Electron，Android 使用原生 WebView 壳，三端共用同一套聊天界面与对话逻辑。
+Desktop and mobile client for 936 laboratory, version 1.3.0.
 
-- 账号登录：浏览器设备授权、邮箱验证码、S256 PKCE，7 天令牌，退出即撤销。
-- 模型切换：顶栏下拉菜单，包含 `936-0.1（local）`、`936-0.5（local）` 与 `936 laboratory API models` 分组；未登录时 API 分组显示 `login`。
-- 本地权重：按设备能力分级检查后下载 GGUF；Windows 与 Linux 客户端内置 llama.cpp 运行时，下载完成后可直接本地对话。Android 仅下载权重，对话使用在线模型。
-- 在线模型：登录后使用 936 laboratory API。
-- 会话存储：Electron 使用系统加密存储，Android 使用 Keystore 与 AES-GCM；不保留数据的账号不写历史。
-- 1.2.0 起客户端不再提供 API Key 登录；API Key 仅用于直接调用平台接口。
+The client no longer has an account system: 936 laboratory retired accounts on 2026-12-13. Signing in now means pasting a 936 laboratory API key. The key is stored with the operating system's encrypted storage (Electron `safeStorage`, Android Keystore AES-GCM) and is never written to disk in plaintext or to any log. Keys are free and self-service at <https://api.936laboratory.com/try-936-models>; they expire after 14 days.
 
-`936-1-Hydrogen` 在 `app/assets/client.js` 的模型注册表中预留，未启用且不渲染。
+## What changed in 1.3.0
 
-## 目录
+- **API key auth instead of accounts.** The start screen offers "continue with the 936 laboratory API", which opens a single text field for the key. The field is a plain text input on purpose so the key can be pasted and read back; the note under it explains that API usage is not billed and that key-based authentication exists to keep 936 laboratory compute reasonably utilised, with a link to create a key.
+- **Four-language UI, chosen automatically at startup.** Simplified Chinese, Traditional Chinese, English and Japanese are detected from the system locale (`navigator.languages`); there is no manual language switch, matching 1.2.0's interface. Missing or unknown locales fall back to English.
+- **No hard-coded models.** Chat and embedding models come from `GET /v1/models`; downloadable local weights come from the new public `GET /v1/downloads`. 1.2.0's built-in `936-0.1` / `936-0.5` table is gone.
+- **Embedding models work in the chat view.** Any model whose `/v1/models` entry has `type: "embedding"` is listed in the model menu; sending a message calls `/v1/embeddings` and prints the returned vector as `{"model","dimensions","embedding":[...]}`. `936-embedding-2` (the 1207 snapshot, 384 dimensions) and the alias `936-embedding-2-1207` are both accepted.
+- Everything else — top bar, drawer, model menu, composer, local weights panel — is the 1.2.0 interface, unchanged.
 
-```
-app/                 客户端界面（由 build-ui.js 生成，已提交）
-desktop/             Electron 主进程、预加载脚本、认证与本地推理服务
-android/             Android WebView 壳、资源与打包脚本
-web-ui/              聊天界面源文件（网站版同源）
-local-runtime/       llama.cpp 运行时说明与聊天模板（二进制需脚本下载）
-scripts/             运行时下载与 Linux 打包脚本
-build-ui.js          从 web-ui 生成 app/
-```
+## Layout
 
-## 开发
+- `app/` — the whole renderer UI: `index.html`, `assets/i18n.js` (four dictionaries), `assets/client.js` (gate, native bridge, `/api/*` adapters), `assets/chat.js` (conversation UI), CSS, icons, service worker.
+- `desktop/` — Electron main process, preload bridge and `service.js`, which performs the actual API calls, key storage and llama-server management.
+- `android/` — WebView shell (`MainActivity.java` implements the same action table in Java), manifest, and a script-only build that uses the installed Android SDK and JDK.
+- `local-runtime/` — llama.cpp `llama-server` plus chat templates for Windows and Linux, shipped as Electron `extraResources`.
+- `scripts/` — runtime fetching and Linux packaging helpers.
 
-需要 Node.js 22 或更新版本。
+`app/` is the authoritative UI. The 1.2.0 build step that regenerated it from the retired website chat front end (`build-ui.js`, `web-ui/`) has been removed.
 
-```sh
-npm install
-npm run build:ui        # 从 web-ui 重新生成 app/index.html 与 app/assets/chat.js
-npm run fetch:runtime   # Windows：下载 Windows 与 Linux 的 llama.cpp 运行时
-npm start
-```
+## Native action contract
 
-Linux 上使用 `npm run fetch:runtime:unix` 获取 Linux 运行时。
+The renderer calls `invoke(action, payload)` and receives `{ ok: true, data }` or `{ ok: false, code, message }`. Codes (`E_KEY_INVALID`, `E_KEY_MISSING`, `E_NETWORK`, `E_RATE_LIMITED`, `E_TOO_LONG`, `E_MODEL_UNKNOWN`, `E_UPSTREAM`, `E_RESPONSE_TOO_LONG`, `E_BUSY`, `E_UNSUPPORTED`, `E_STORE`, `E_NO_LOCAL_WEIGHTS`, `E_LOCAL_UNAVAILABLE`, `E_LOCAL_START`, `E_LOCAL_TIMEOUT`) are translated by the renderer, so native code carries no user-facing language.
 
-`app/` 已包含生成后的界面文件。直接修改 `app/` 会在下次运行 `build:ui` 时被覆盖；界面改动请改 `web-ui/`，客户端专属样式改 `app/assets/client.css`。
+Actions: `status`, `keySave`, `keyClear`, `models`, `downloads`, `deviceInfo`, `localModels`, `localDownload`, `chatLocal`, `chat`, `embedding`, `historyLoad`, `historySave`.
 
-## 构建
+Conversation history is stored locally in encrypted storage and is no longer tied to an account or to an opt-in retention flag.
 
-### Windows
+## Local inference
 
-```sh
-npm run fetch:runtime
-npm run dist:win
-```
+On Windows and Linux the packaged app bundles the llama.cpp server under `local-runtime/` (about 43 MB on Windows, 80 MB on Linux) and manages it automatically after weights are downloaded from the download site. The weights panel checks the device per model (936-0.1: 2 GB / 2 cores, 936-0.5: 4 GB / 4 cores) before offering a download. Android and the browser version can only download weights and use the API.
 
-安装包输出到 `build/desktop/936-inference-service-<version>-windows-x64-setup.exe`。安装器为当前用户安装，未做 Authenticode 签名。
+## Build
 
-### Linux
+Build sequentially on the current low-memory host:
 
-```sh
-npm run fetch:runtime:unix
-npm run dist:linux
-npm run package:linux
-```
+1. `powershell -File android/build.ps1` (JDK 17, Android SDK 35, signing identity outside source) — produces `build/android/936-inference-service-1.3.0-android.apk`.
+2. `electron-builder --win nsis --x64` — produces `build/desktop/936-inference-service-1.3.0-windows-x64-setup.exe`.
+3. `electron-builder --linux dir --x64`, then `scripts/package-linux.sh` — produces `build/936-inference-service-1.3.0-linux-x64.tar.gz` with `runtime/` and `install.sh`; `install-linux.sh` marks `llama-server` executable after copying and writes a desktop entry.
 
-输出 `build/936-inference-service-<version>-linux-x64.tar.gz`。解压后运行 `install.sh`，安装到当前用户目录。需要 x64 桌面、兼容的 glibc 与 Chromium 沙箱支持；`install.sh` 会给 `llama-server` 补上可执行权限。
+Windows packages are not Authenticode-signed. Linux requires an x64 graphical desktop, compatible glibc and Chromium sandbox support; the installer is per-user and needs no root. Android requires Android 7 or newer with a current system WebView, plus a browser for weight downloads.
 
-### Android
+Browser access (`app/` opened over HTTPS) keeps the API key in memory only and uses the same UI; it never intercepts API requests through the service worker.
 
-需要 JDK 17、Android SDK 35（platform 35 与 build-tools 35.0.0）、Python 3，以及一个签名密钥。
+## Installers
 
-```powershell
-$env:ANDROID_SDK_ROOT = 'C:\path\to\android-sdk'
-$env:JAVA_HOME = 'C:\path\to\jdk-17'
-$env:ANDROID_KEYSTORE = 'C:\path\to\release.jks'
-$env:ANDROID_KEY_ALIAS = '936inference'
-$env:ANDROID_KEYSTORE_PASS_FILE = 'C:\path\to\keystore-pass.txt'
-powershell -File android\build.ps1
-```
+- Windows: <https://download.936laboratory.com/downloads/936-inference-service/936-inference-service-1.3.0-windows-x64-setup.exe>
+- Linux: <https://download.936laboratory.com/downloads/936-inference-service/936-inference-service-1.3.0-linux-x64.tar.gz>
+- Android: <https://download.936laboratory.com/downloads/936-inference-service/936-inference-service-1.3.0-android.apk>
 
-未设置 `ANDROID_KEYSTORE` 时会输出未签名 APK，仅供本地检查。输出在 `build/android/`。最低 Android 7，要求较新的系统 WebView 与外部浏览器。
+## Licence
 
-生成密钥示例：
-
-```sh
-keytool -genkeypair -v -keystore release.jks -alias 936inference -keyalg RSA -keysize 2048 -validity 10000
-```
-
-不要把密钥、密码文件或账号数据提交到仓库。
-
-## 平台端点
-
-客户端连接以下服务：
-
-- `https://api.936laboratory.com` 模型与对话接口
-- `https://accounts.936laboratory.com` 账号授权
-- `https://download.936laboratory.com` 开放权重下载
-
-端点写在 `app/assets/client.js`、`desktop/service.js` 与 `android/src/com/lab936/inference/MainActivity.java`。自建服务时请一并修改，并确认服务端允许对应的客户端来源。
-
-## 本地运行时
-
-`llama-server` 来自 llama.cpp（MIT License），版本固定在 `b13002`。下载脚本见 `scripts/fetch-runtime.ps1` 与 `scripts/fetch-runtime.sh`，细节见 `local-runtime/README.md`。仓库不包含模型权重，权重由客户端在用户确认后下载到 Electron 的 `userData/models`。
-
-## 许可
-
-本项目使用 MIT License。Electron、llama.cpp 及其运行时组件遵循各自的许可证。
+MIT, see `LICENSE`. The bundled llama.cpp runtime keeps its own licence in `local-runtime/LICENSE-llama.cpp.txt`.

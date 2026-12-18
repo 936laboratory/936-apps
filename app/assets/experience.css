@@ -3,3 +3,19 @@
 @media(min-width:1000px){.drawer{transform:none!important;z-index:45;width:280px;border-right:1px solid #f0f0f0;background:#fafafa;box-shadow:none!important}.drawer__close{display:none}.drawer__brand{font-size:21px}.drawer__head{padding-bottom:10px}.drawer__head-actions .drawer__icon{width:34px;height:34px}.drawer__new{background:#0d0d0d;color:#fff}.drawer__sublabel{font-size:11px}.chat-item__title{font-size:14px}.drawer__label{font-size:13px}.topbar{left:280px}.chat{left:280px}.composer{left:280px}.jump{left:calc(50% + 140px)}#drawerScrim{display:none!important}#menuBtn{visibility:hidden}.chat__inner{padding:100px 32px 160px;max-width:860px}.composer__pill{max-width:800px}}
 @media(max-width:420px){.topbar{grid-template-columns:42px minmax(0,1fr) 42px;gap:10px;padding-left:16px;padding-right:16px}.model-tabs button{font-size:14px}.drawer{padding-left:16px;padding-right:16px}.composer{padding-left:12px;padding-right:12px}.composer__mic{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
+/* 2026-12-06: copied from inference-service client.css (.is-native menu), scoped for public chat. */
+.chat-native-menu .modelmenu{display:block!important;left:50%;top:calc(64px + env(safe-area-inset-top));width:auto;min-width:190px;max-width:min(250px,calc(100vw - 48px));padding:6px;background:#2f2f2f;border:0;border-radius:22px;box-shadow:0 20px 56px rgba(0,0,0,.32);transform:translateX(-50%) translateY(-8px) scale(.98);transform-origin:top center}
+.chat-native-menu .modelmenu.is-open{transform:translateX(-50%) scale(1)}
+.chat-native-menu .modelmenu__list{max-height:min(60vh,420px)}
+.chat-native-menu .modelmenu__group{padding:10px 14px 4px;font-size:11.5px;color:#9b9b9b;letter-spacing:.01em;white-space:nowrap}
+.chat-native-menu .modelmenu__note{display:none!important}
+.chat-native-menu .model-item{color:#fff;padding:12px 14px;border-radius:14px;gap:10px}
+.chat-native-menu .model-item:hover{background:rgba(255,255,255,.09)}
+.chat-native-menu .model-item.is-locked{opacity:.52}
+.chat-native-menu .model-item__name{font-size:16px;font-weight:500}
+.chat-native-menu .model-item__desc{color:#9b9b9b}
+.chat-native-menu .model-item__check{color:#fff}
+.chat-native-menu .model-login{color:#fff;border-color:rgba(255,255,255,.2);background:transparent;margin:4px 0 2px;padding:11px 14px;border-radius:12px}
+.chat-native-menu .model-login:hover{background:rgba(255,255,255,.09)}
+.chat-native-menu .model-select{background:transparent;padding:8px;font-size:17px;font-weight:600;min-height:44px;border-radius:12px}
+.chat-native-menu .model-select:active{transform:scale(.98)}

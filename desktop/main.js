@@ -1,13 +1,14 @@
 'use strict';
-const {app,BrowserWindow,Menu,ipcMain,shell,safeStorage}=require('electron');
+const {app,BrowserWindow,Menu,ipcMain,safeStorage}=require('electron');
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url');
-const {createService,ACCOUNTS}=require('./service');
+const {createService}=require('./service');
 const entry=path.join(__dirname,'../app/index.html');let win,service;
-const allowed=new Set(['status','deviceInfo','localModels','localDownload','chatLocal','accountStart','accountPoll','logout','models','historyLoad','historySave','chat']);
+const allowed=new Set(['status','keySave','keyClear','models','downloads','deviceInfo','localModels','localDownload','chatLocal','chat','embedding','historyLoad','historySave']);
+function invalid(){return{ok:false,code:'E_UNSUPPORTED',message:'操作无效。'};}
 function vault(){
  const dir=path.join(app.getPath('userData'),'vault');fs.mkdirSync(dir,{recursive:true});
  const available=()=>safeStorage.isEncryptionAvailable()&&(process.platform!=='linux'||safeStorage.getSelectedStorageBackend()!=='basic_text');
- const name=n=>{if(!/^(session|history-[a-f0-9]{64})$/.test(n))throw new Error('Invalid storage key');return path.join(dir,n+'.bin');};
+ const name=n=>{if(!/^(session|history)$/.test(n))throw new Error('Invalid storage key');return path.join(dir,n+'.bin');};
  return{available,get(n){if(!available()||!fs.existsSync(name(n)))return null;return safeStorage.decryptString(fs.readFileSync(name(n)));},put(n,v){if(!available())return;const file=name(n);fs.writeFileSync(file+'.tmp',safeStorage.encryptString(v));fs.renameSync(file+'.tmp',file);},remove(n){try{fs.unlinkSync(name(n));}catch{}}};
 }
 async function start(){
@@ -19,11 +20,16 @@ async function start(){
  await win.loadFile(entry);
 }
 ipcMain.handle('936:invoke',async(event,action,payload)=>{
- if(!win||event.sender!==win.webContents||event.senderFrame?.url!==pathToFileURL(entry).href||!allowed.has(action)||JSON.stringify(payload||{}).length>2200000)throw new Error('操作无效。');
- try{const data=await service.invoke(action,payload||{});
-  if(action==='accountStart'){const u=new URL(data.verification_uri);if(u.origin!==ACCOUNTS||u.pathname!=='/auth')throw new Error('操作无效。');await shell.openExternal(u.href);}
+ try{
+  if(!win||event.sender!==win.webContents||event.senderFrame?.url!==pathToFileURL(entry).href)return invalid();
+  if(typeof action!=='string'||!allowed.has(action))return invalid();
+  let size=0;try{size=JSON.stringify(payload||{}).length;}catch{return invalid();}
+  if(size>2200000)return invalid();
+  const data=await service.invoke(action,payload||{});
   return{ok:true,data};
- }catch(error){return{ok:false,message:error.message||'操作未完成，请稍后重试。'};}
+ }catch(error){
+  return{ok:false,code:(error&&error.code)||'E_UPSTREAM',message:(error&&error.message)||'操作未完成，请稍后重试。'};
+ }
 });
 if(!app.requestSingleInstanceLock())app.quit();else{
  app.on('second-instance',()=>{if(win){if(win.isMinimized())win.restore();win.focus();}});
